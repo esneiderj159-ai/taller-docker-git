@@ -1,0 +1,47 @@
+version: '3.8'
+
+services:
+  db:
+    image: mariadb:10.11
+    container_name: wordpress_db
+    restart: always
+    env_file: .env
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - mi_red_wordpress
+
+  wordpress:
+    image: wordpress:latest
+    container_name: wordpress_app
+    restart: always
+    ports:
+      - "8080:80"
+    env_file: .env
+    volumes:
+      - mi_wordpress_data:/var/www/html
+    depends_on:
+      - db
+    networks:
+      - mi_red_wordpress
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin:latest
+    container_name: phpmyadmin_app
+    restart: always
+    ports:
+      - "8081:80"
+    environment:
+      PMA_HOST: db
+    depends_on:
+      - db
+    networks:
+      - mi_red_wordpress
+
+volumes:
+  db_data:
+  mi_wordpress_data:
+
+networks:
+  mi_red_wordpress:
+    driver: bridge
